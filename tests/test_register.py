@@ -603,6 +603,7 @@ def test_core_absent_process_keeps_legacy_imports_and_reports_optional():
 
 
 def test_live_join_uses_trusted_anchor_and_private_room_proof(plugin, monkeypatch):
+    monkeypatch.setenv("TALK_LIVE_DISCORD_DIRECT", "0")  # local fork: test the canonical lane
     monkeypatch.setattr(plugin.talk_config, "voice_mode", lambda: "live")
     monkeypatch.setattr(plugin.talk_discord, "native_session_active", lambda: False)
     monkeypatch.delenv("TALK_TASK_TARGET", raising=False)
@@ -648,6 +649,7 @@ def test_explicit_discord_target_preserves_case_and_peer_scope(plugin, monkeypat
 
 
 def test_live_join_never_falls_back_without_room_proof(plugin, monkeypatch):
+    monkeypatch.setenv("TALK_LIVE_DISCORD_DIRECT", "0")  # local fork: test the canonical lane
     monkeypatch.setattr(plugin.talk_config, "voice_mode", lambda: "live")
     monkeypatch.setattr(plugin.talk_discord, "native_session_active", lambda: False)
     monkeypatch.setattr(
@@ -862,10 +864,10 @@ def test_offloaded_canonical_control_awaits_nested_coroutine(
     assert "Task access checked" in receipt
     assert calls == [("/result 7", {"guild_id": 11, "channel_id": 22, "operator_user_id": 33})]
 
-
 def test_offloaded_live_join_still_requires_host_authorization(
     plugin, monkeypatch, scoped_gateway_platform,
 ):
+    monkeypatch.setenv("TALK_LIVE_DISCORD_DIRECT", "0")  # local fork: test the canonical lane
     monkeypatch.setattr(plugin.talk_config, "voice_mode", lambda: "live")
     monkeypatch.setattr(plugin.talk_discord, "native_session_active", lambda: False)
     monkeypatch.setattr(plugin.talk_discord, "start_session", lambda **kw: pytest.fail("unbound"))

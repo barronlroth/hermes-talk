@@ -156,14 +156,18 @@ def _register_talk_command(ctx) -> None:
 
     method = getattr(ctx, "register_command", None)
     contextual = False
+    mid_turn = False
     if callable(method):
         try:
-            parameters = inspect.signature(method).parameters.values()
+            parameters = list(inspect.signature(method).parameters.values())
             contextual = any(
                 parameter.name == "invocation_context"
                 or parameter.kind is inspect.Parameter.VAR_KEYWORD
                 for parameter in parameters
             )
+            # Local fork: on hosts that support it (Hermes >= v0.23.6), /talk runs while a turn
+            # is running instead of being folded into it as steer text.
+            mid_turn = any(parameter.name == "busy_policy" for parameter in parameters)
         except (TypeError, ValueError):
             contextual = False
     kwargs = {
@@ -180,6 +184,8 @@ def _register_talk_command(ctx) -> None:
     }
     if contextual:
         kwargs["invocation_context"] = True
+    if mid_turn:
+        kwargs["busy_policy"] = "dispatch"
     _attempt_registration(
         ctx,
         "register_command",
